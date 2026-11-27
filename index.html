@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>马里奥问号 · 问号方块小百科</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root{
+        --sky-1:#5c94fc; --sky-2:#8ec9ff;
+        --ink:#1d1d35; --paper:#ffffff; --paper-2:#fff8e6;
+        --red:#e60012; --yellow:#ffc800; --block:#f8b800; --block-dark:#c47f00;
+        --green:#00a651; --brown:#9c4a08; --ground:#e45c10; --ground-dark:#b23c00;
+        --card-border:#1d1d35; --muted:#4a4a68;
+        --shadow:6px 6px 0 rgba(29,29,53,.9);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --sky-1:#101a3e; --sky-2:#1d2f66;
+          --ink:#f2f2ff; --paper:#1c2140; --paper-2:#232950;
+          --card-border:#f2f2ff; --muted:#b9bce0;
+          --ground:#8a3c14; --ground-dark:#5f2708;
+          --shadow:6px 6px 0 rgba(0,0,0,.55);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; color:var(--ink);
+        font-family:"Noto Sans SC", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background:var(--paper);
+        line-height:1.7;
+      }
+      .px{ font-family:"Press Start 2P", monospace; }
+
+      /* ---------- Stage / hero ---------- */
+      .stage{
+        position:relative; overflow:hidden;
+        background:linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 78%, var(--sky-2) 100%);
+        padding:2.2rem 1rem 0;
+        text-align:center;
+      }
+      .cloud{
+        position:absolute; background:#fff; border-radius:999px; opacity:.95;
+        width:92px; height:28px; pointer-events:none;
+        animation:drift linear infinite;
+      }
+      .cloud::before,.cloud::after{
+        content:""; position:absolute; background:#fff; border-radius:50%;
+      }
+      .cloud::before{ width:42px; height:42px; top:-20px; left:14px; }
+      .cloud::after{ width:30px; height:30px; top:-13px; right:12px; }
+      @media (prefers-color-scheme: dark){ .cloud{ opacity:.16; } }
+      .cloud.c1{ top:36px; left:-110px; animation-duration:65s; }
+      .cloud.c2{ top:110px; left:-140px; animation-duration:95s; animation-delay:-40s; transform:scale(.7); }
+      .cloud.c3{ top:64px; left:-100px; animation-duration:80s; animation-delay:-18s; transform:scale(1.25); }
+      @keyframes drift{ from{ translate:-10vw 0; } to{ translate:115vw 0; } }
+
+      .stage h1{
+        position:relative; margin:.4rem auto .2rem; max-width:16em;
+        font-size:clamp(2rem, 7.5vw, 3.4rem); font-weight:900; letter-spacing:.02em;
+        color:#fff; text-shadow:3px 3px 0 var(--red), 6px 6px 0 rgba(0,0,0,.28);
+      }
+      @media (prefers-color-scheme: dark){ .stage h1{ text-shadow:3px 3px 0 var(--red), 6px 6px 0 rgba(0,0,0,.6); } }
+      .stage .en{
+        position:relative; color:#fff; font-size:.62rem; letter-spacing:.14em;
+        text-shadow:2px 2px 0 rgba(0,0,0,.35); margin:0 0 .4rem;
+      }
+      .stage .sub{
+        position:relative; color:#fff; font-weight:500; margin:.2rem auto 0; max-width:34em;
+        text-shadow:1px 1px 0 rgba(0,0,0,.3); font-size:1rem;
+      }
+
+      .hud{
+        position:relative; display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center;
+        margin:1.3rem auto 0; max-width:640px;
+      }
+      .hud .chip{
+        background:var(--paper); color:var(--ink); border:3px solid var(--card-border);
+        box-shadow:4px 4px 0 rgba(0,0,0,.35); padding:.3rem .9rem; font-weight:700; font-size:.95rem;
+        display:inline-flex; align-items:center; gap:.5rem; min-height:2.5rem;
+      }
+      .hud .chip b{ font-family:"Press Start 2P", monospace; font-size:.8rem; color:var(--red); }
+
+      .block-zone{
+        position:relative; height:270px; max-width:640px; margin:0 auto;
+      }
+      .pop-layer{ position:absolute; inset:0; pointer-events:none; }
+      .pop-item{
+        position:absolute; left:50%; bottom:118px; width:64px; height:64px;
+        transform:translateX(-50%); animation:pop 1.15s ease-out forwards;
+        filter:drop-shadow(2px 3px 0 rgba(0,0,0,.25));
+      }
+      .pop-item svg{ width:100%; height:100%; display:block; }
+      @keyframes pop{
+        0%{ transform:translate(-50%, 26px) scale(.6); opacity:0; }
+        18%{ opacity:1; }
+        45%{ transform:translate(-50%, -64px) scale(1.05); opacity:1; }
+        75%{ transform:translate(-50%, -84px) scale(1); opacity:1; }
+        100%{ transform:translate(-50%, -104px) scale(.96); opacity:0; }
+      }
+      .spark{
+        position:absolute; left:50%; bottom:150px; width:8px; height:8px; background:var(--yellow);
+        box-shadow:0 0 0 2px rgba(0,0,0,.2); pointer-events:none;
+        animation:spark .55s ease-out forwards;
+      }
+      @keyframes spark{
+        from{ transform:translate(0,0) rotate(0deg); opacity:1; }
+        to{ transform:translate(var(--dx), var(--dy)) rotate(160deg); opacity:0; }
+      }
+
+      .qblock{
+        position:absolute; left:50%; bottom:44px; transform:translateX(-50%);
+        width:128px; height:128px; border:none; cursor:pointer; padding:0;
+        background:var(--block);
+        box-shadow:
+          inset 0 0 0 5px var(--block-dark),
+          inset 0 0 0 10px #ffd94d,
+          0 10px 0 rgba(0,0,0,.22);
+        color:#fff; -webkit-tap-highlight-color:transparent;
+      }
+      .qblock::before,.qblock::after,
+      .qblock .r3,.qblock .r4{
+        content:""; position:absolute; width:10px; height:10px; background:#a86400;
+        box-shadow:inset 0 0 0 2px #7a4a00;
+      }
+      .qblock::before{ top:9px; left:9px; }
+      .qblock::after{ top:9px; right:9px; }
+      .qblock .r3{ bottom:9px; left:9px; }
+      .qblock .r4{ bottom:9px; right:9px; }
+      .qblock .q{
+        font-family:"Press Start 2P", monospace; font-size:4.2rem; line-height:1;
+        color:#fff; text-shadow:4px 4px 0 var(--block-dark), 7px 7px 0 rgba(0,0,0,.18);
+        display:block; transform:translateY(4px);
+      }
+      .qblock.idle-used{ background:#b06a28; box-shadow: inset 0 0 0 5px #7a4413, inset 0 0 0 10px #c97f36, 0 10px 0 rgba(0,0,0,.22); }
+      .qblock.hit{ animation:hit .32s ease-out; }
+      @keyframes hit{
+        0%{ transform:translateX(-50%) translateY(0); }
+        35%{ transform:translateX(-50%) translateY(-26px); }
+        70%{ transform:translateX(-50%) translateY(3px); }
+        100%{ transform:translateX(-50%) translateY(0); }
+      }
+      .qblock:focus-visible{ outline:4px solid #fff; outline-offset:4px; }
+
+      .hint{ position:relative; color:#fff; font-weight:700; margin:0 0 .4rem; text-shadow:1px 1px 0 rgba(0,0,0,.3); }
+      .ground{
+        height:54px; margin:0 -1rem;
+        background:
+          repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.28) 46px 50px),
+          repeating-linear-gradient(0deg, transparent 0 24px, rgba(0,0,0,.28) 24px 27px),
+          var(--ground);
+        border-top:6px solid var(--ground-dark);
+        position:relative;
+      }
+      .ground::before{
+        content:""; position:absolute; top:-14px; left:0; right:0; height:8px;
+        background:repeating-linear-gradient(90deg, #37c978 0 26px, #2bab5f 26px 52px);
+      }
+
+      .last-drop{
+        position:relative; min-height:1.8em; color:#fff; font-weight:700;
+        text-shadow:1px 1px 0 rgba(0,0,0,.3); margin:0;
+      }
+
+      /* ---------- Layout ---------- */
+      main{ max-width:960px; margin:0 auto; padding:2.4rem 1.1rem 3rem; }
+      section{ margin-bottom:3rem; }
+      h2{
+        font-size:1.55rem; font-weight:900; margin:0 0 .4rem;
+        display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+      }
+      h2 .tag{
+        font-family:"Press Start 2P", monospace; font-size:.58rem; background:var(--red); color:#fff;
+        padding:.45rem .55rem; letter-spacing:.06em; box-shadow:3px 3px 0 rgba(0,0,0,.3);
+      }
+      .lead{ color:var(--muted); margin:.2rem 0 1.2rem; max-width:44em; }
+      p{ margin:.6rem 0; }
+
+      .card{
+        background:var(--paper); border:3px solid var(--card-border); box-shadow:var(--shadow);
+        padding:1.2rem 1.3rem;
+      }
+      .card.alt{ background:var(--paper-2); }
+
+      /* dex */
+      .dex{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:1rem; }
+      .dex .item{
+        border:3px solid var(--card-border); background:var(--paper); box-shadow:5px 5px 0 rgba(0,0,0,.18);
+        padding:1rem .8rem .85rem; text-align:center; transition:transform .15s ease;
+      }
+      .dex .item .art{ width:60px; height:60px; margin:0 auto .5rem; }
+      .dex .item .art svg{ width:100%; height:100%; display:block; }
+      .dex .item h3{ margin:.1rem 0 .25rem; font-size:1.02rem; }
+      .dex .item p{ margin:0; font-size:.86rem; color:var(--muted); line-height:1.55; }
+      .dex .item .state{ display:inline-block; margin-top:.55rem; font-size:.75rem; font-weight:700; padding:.15rem .6rem; border:2px solid var(--card-border); }
+      .dex .item.locked .art{ filter:grayscale(1); opacity:.35; }
+      .dex .item.locked .state{ color:var(--muted); }
+      .dex .item.got .state{ background:var(--green); color:#fff; }
+      .dex .item.just{ animation:wiggle .5s ease; }
+      @keyframes wiggle{ 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(-3deg) scale(1.04);} 75%{ transform:rotate(3deg) scale(1.04);} }
+
+      /* timeline */
+      .timeline{ list-style:none; margin:0; padding:0; position:relative; }
+      .timeline::before{
+        content:""; position:absolute; left:17px; top:8px; bottom:8px; width:5px;
+        background:repeating-linear-gradient(180deg, var(--block) 0 14px, var(--block-dark) 14px 28px);
+      }
+      .timeline li{ position:relative; padding:0 0 1.4rem 3.4rem; }
+      .timeline li::before{
+        content:"?"; position:absolute; left:0; top:0; width:38px; height:38px;
+        background:var(--block); border:3px solid var(--block-dark); color:#fff;
+        font-family:"Press Start 2P", monospace; font-size:.95rem;
+        display:flex; align-items:center; justify-content:center;
+        text-shadow:2px 2px 0 var(--block-dark);
+      }
+      .timeline .year{ font-family:"Press Start 2P", monospace; font-size:.78rem; color:var(--red); }
+      .timeline h3{ margin:.25rem 0 .15rem; font-size:1.08rem; }
+      .timeline p{ margin:0; color:var(--muted); font-size:.95rem; max-width:44em; }
+
+      /* facts */
+      .facts{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:1rem; }
+      .facts .fact{ border:3px solid var(--card-border); background:var(--paper); box-shadow:5px 5px 0 rgba(0,0,0,.18); padding:1rem 1.1rem; }
+      .facts .fact b{ display:block; font-size:1.02rem; margin-bottom:.3rem; }
+      .facts .fact p{ margin:0; font-size:.92rem; color:var(--muted); }
+
+      /* quiz */
+      .quiz q{ quotes:"「" "」"; }
+      .q-item{ border-top:3px dashed var(--muted); padding:1.1rem 0 .4rem; }
+      .q-item:first-of-type{ border-top:none; padding-top:.2rem; }
+      .q-item h3{ margin:.1rem 0 .7rem; font-size:1.05rem; }
+      .opts{ display:flex; flex-wrap:wrap; gap:.6rem; }
+      .opts button{
+        font:inherit; font-weight:700; cursor:pointer; padding:.55rem 1rem; min-height:2.75rem;
+        background:var(--paper); color:var(--ink); border:3px solid var(--card-border);
+        box-shadow:3px 3px 0 rgba(0,0,0,.25);
+      }
+      .opts button:hover:not(:disabled){ background:var(--paper-2); }
+      .opts button:disabled{ cursor:default; opacity:.75; }
+      .opts button.right{ background:var(--green); color:#fff; opacity:1; }
+      .opts button.wrong{ background:var(--red); color:#fff; opacity:1; }
+      .q-fb{ min-height:1.7em; margin:.55rem 0 0; font-weight:700; }
+      .q-fb.ok{ color:var(--green); } .q-fb.no{ color:var(--red); }
+      .quiz-score{ font-family:"Press Start 2P", monospace; font-size:.75rem; }
+
+      footer{
+        border-top:4px solid var(--card-border); padding:1.4rem 1.1rem 2rem; text-align:center;
+        color:var(--muted); font-size:.88rem; max-width:960px; margin:0 auto;
+      }
+      .reset-btn{
+        font:inherit; font-weight:700; cursor:pointer; padding:.5rem 1.1rem; min-height:2.75rem;
+        background:var(--yellow); color:#1d1d35; border:3px solid #1d1d35; box-shadow:3px 3px 0 rgba(0,0,0,.3);
+      }
+
+      @media (max-width:560px){
+        .qblock{ width:112px; height:112px; }
+        .qblock .q{ font-size:3.6rem; }
+        .block-zone{ height:250px; }
+        .pop-item{ bottom:104px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .cloud{ animation:none !important; }
+        .qblock.hit{ animation:none !important; }
+        html{ scroll-behavior:auto; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ======== Stage ======== -->
+    <header class="stage">
+      <div class="cloud c1" aria-hidden="true"></div>
+      <div class="cloud c2" aria-hidden="true"></div>
+      <div class="cloud c3" aria-hidden="true"></div>
+
+      <p class="en px">? BLOCK · SINCE 1985</p>
+      <h1>马里奥问号方块</h1>
+      <p class="sub">游戏史上最让人手痒的一块砖——看见就想顶一下。顶开它，看看今天会蹦出什么。</p>
+
+      <div class="hud" aria-live="polite">
+        <span class="chip">🪙 金币 <b id="coinCount">×0</b></span>
+        <span class="chip">👆 已顶 <b id="hitCount">0</b> 次</span>
+        <span class="chip">📖 图鉴 <b id="dexCount">0/6</b></span>
+      </div>
+
+      <div class="block-zone">
+        <div class="pop-layer" id="popLayer" aria-hidden="true"></div>
+        <button class="qblock" id="qblock" type="button" aria-label="顶一下问号方块">
+          <span class="r3" aria-hidden="true"></span><span class="r4" aria-hidden="true"></span>
+          <span class="q" aria-hidden="true">?</span>
+        </button>
+      </div>
+
+      <p class="last-drop" id="lastDrop">方块在头顶晃呀晃……</p>
+      <p class="hint">👆 点一点方块，或者按空格键顶它</p>
+      <div class="ground" aria-hidden="true"></div>
+    </header>
+
+    <main>
+      <!-- ======== What ======== -->
+      <section aria-labelledby="what-h">
+        <h2 id="what-h"><span class="tag">ABOUT</span>它是什么？</h2>
+        <p class="lead">问号方块（? Block，日语：ハテナブロック）是《超级马里奥》系列的标志性机关，1985 年在初代《超级马里奥兄弟》中首次登场。</p>
+        <div class="card">
+          <p>玩法简单到不需要说明书：马里奥从下方用头一顶，方块就会吐出金币或道具，然后变成一块褐色的「用过的方块」（Used Block），再也顶不出东西。世界 1-1 里，藏着超级蘑菇的那个问号方块就摆在必经之路上——顶出后蘑菇会迎面滚来，你躲都躲不开，只能吃下变大。这一手「被迫学会吃道具」，被公认为电子游戏史上最经典的无文字教学设计之一。</p>
+          <p>四十年来，它出现在几乎每一款马里奥游戏里，外形从 8 位像素一路进化到高清 3D，那个金黄色的「?」也成了流行文化里「未知惊喜」的通用符号：抽奖、盲盒、彩蛋……背后多多少少都有它的影子。</p>
+        </div>
+      </section>
+
+      <!-- ======== Dex ======== -->
+      <section aria-labelledby="dex-h">
+        <h2 id="dex-h"><span class="tag">ITEMS</span>方块里有什么？</h2>
+        <p class="lead">顶方块随机掉落下面的道具。集齐 6 种，图鉴就全亮了——运气不好可能要多顶几次。</p>
+        <div class="dex" id="dex"></div>
+      </section>
+
+      <!-- ======== Timeline ======== -->
+      <section aria-labelledby="time-h">
+        <h2 id="time-h"><span class="tag">HISTORY</span>历代进化史</h2>
+        <p class="lead">从红白机上一块 16×16 像素的方块，到玩家能亲手摆上方块——问号方块的四十年。</p>
+        <ol class="timeline">
+          <li>
+            <span class="year">1985</span>
+            <h3>《超级马里奥兄弟》· 红白机 / NES</h3>
+            <p>问号方块诞生。金币、超级蘑菇、火焰花、无敌星星、1UP 蘑菇——最初的道具阵容就此定型，「顶方块」成了每个玩家的肌肉记忆。</p>
+          </li>
+          <li>
+            <span class="year">1988</span>
+            <h3>《超级马里奥兄弟 3》</h3>
+            <p>道具大扩容：超级叶子让马里奥长出尾巴飞上天，方块里还可能藏着青蛙装、狸猫装等稀奇玩意儿。</p>
+          </li>
+          <li>
+            <span class="year">1990</span>
+            <h3>《超级马里奥世界》· 超级任天堂</h3>
+            <p>羽毛、气球等新道具加入；方块的黄色更鲜亮，还出现了会「说话」的提示方块和各种颜色开关方块。</p>
+          </li>
+          <li>
+            <span class="year">1996</span>
+            <h3>《超级马里奥 64》</h3>
+            <p>进入 3D 时代：问号方块演变为红、黄、绿、蓝的「! 方块」，分别装着翅膀帽、金属帽等能力，顶法也从「顶头上」变成「从下方跳顶」。</p>
+          </li>
+          <li>
+            <span class="year">2006</span>
+            <h3>《新超级马里奥兄弟》· Nintendo DS</h3>
+            <p>回归 2D 横版，新增巨大蘑菇和迷你蘑菇——吃下巨大蘑菇的马里奥能把整个屏幕的砖块踩个稀巴烂。</p>
+          </li>
+          <li>
+            <span class="year">2015</span>
+            <h3>《超级马里奥制造》</h3>
+            <p>角色反转：这次轮到玩家往关卡里放问号方块，决定在里面藏蘑菇、藏星星，还是藏一只库巴整蛊朋友。</p>
+          </li>
+          <li>
+            <span class="year">2023</span>
+            <h3>《超级马里奥兄弟 惊奇》· Nintendo Switch</h3>
+            <p>最新正作里，问号方块依然站在老位置；碰到「惊奇花」时，连方块带整个关卡都会变个样。</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ======== Facts ======== -->
+      <section aria-labelledby="fact-h">
+        <h2 id="fact-h"><span class="tag">TRIVIA</span>冷知识</h2>
+        <p class="lead">关于这块砖，一些你可能没注意到的事。</p>
+        <div class="facts">
+          <div class="fact">
+            <b>有些方块是隐形的</b>
+            <p>系列里藏着「隐藏方块」：平时看不见，只有顶到才会现形。老玩家路过可疑的空隙总会跳一下——万一呢？</p>
+          </div>
+          <div class="fact">
+            <b>连顶能出更多金币</b>
+            <p>初代里有些方块装着不止一枚金币：只要你顶得够快、不断连击，就能一枚接一枚地往外蹦，直到计时结束。</p>
+          </div>
+          <div class="fact">
+            <b>问号朝向有讲究</b>
+            <p>初代方块上的「?」会随着动画帧左右闪动，那是当年用最省显存的方式做出的「发光感」。</p>
+          </div>
+          <div class="fact">
+            <b>它比马里奥还出圈</b>
+            <p>问号方块的造型被做成台灯、存钱罐、夜灯和各种周边，是任天堂授权商品里出镜率最高的图案之一。</p>
+          </div>
+          <div class="fact">
+            <b>小个子也能顶</b>
+            <p>小马里奥顶方块只会让它晃一晃？不对——小马里奥照样能顶出道具，只是顶砖块时敲不碎，碎砖是大人形态的专利。</p>
+          </div>
+          <div class="fact">
+            <b>日文名叫「哈特那」</b>
+            <p>「ハテナ」（hatena）在日语里就是「问号、疑问」的意思，ハテナブロック 直译过来正是「疑问方块」。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== Quiz ======== -->
+      <section aria-labelledby="quiz-h">
+        <h2 id="quiz-h"><span class="tag">QUIZ</span>问号小测验</h2>
+        <p class="lead">三道题，看看你是不是真·老玩家。<span class="quiz-score" id="quizScore">SCORE 0/3</span></p>
+        <div class="card alt" id="quiz"></div>
+      </section>
+
+      <section aria-label="重新开始">
+        <div class="card" style="text-align:center;">
+          <p style="margin-top:0;">顶上瘾了？把计数清零，再战一轮。</p>
+          <button class="reset-btn" id="resetBtn" type="button">↺ 重新开始收集</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      粉丝自制小百科，与任天堂无关。《超级马里奥》及问号方块为任天堂注册商标——这块砖，我们只是从小顶到大的玩家。
+    </footer>
+
+    <script>
+      (function(){
+        "use strict";
+
+        /* ---------- Item data ---------- */
+        var SVG = {
+          coin: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="14" ry="18" fill="#ffc800" stroke="#b8860b" stroke-width="3"/><ellipse cx="24" cy="24" rx="6.5" ry="11" fill="none" stroke="#b8860b" stroke-width="3"/></svg>',
+          mushroom: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 27a19 15 0 0 1 38 0z" fill="#e60012"/><circle cx="14" cy="19" r="4.6" fill="#fff"/><circle cx="34" cy="19" r="4.6" fill="#fff"/><circle cx="24" cy="12.5" r="3.6" fill="#fff"/><path d="M17 27h14l-1.8 11.4a5.4 5.4 0 0 1-10.4 0z" fill="#ffe0bd"/><circle cx="20.4" cy="31" r="1.9" fill="#222"/><circle cx="27.6" cy="31" r="1.9" fill="#222"/></svg>',
+          flower: '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#ff7a00"><ellipse cx="24" cy="10.5" rx="7" ry="9"/><ellipse cx="24" cy="37.5" rx="7" ry="9"/><ellipse cx="10.5" cy="24" rx="9" ry="7"/><ellipse cx="37.5" cy="24" rx="9" ry="7"/></g><circle cx="24" cy="24" r="9.5" fill="#ffc800" stroke="#fff" stroke-width="3"/><circle cx="21" cy="23" r="1.7" fill="#222"/><circle cx="27" cy="23" r="1.7" fill="#222"/></svg>',
+          star: '<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="24,3.5 30.2,16.8 44.5,18.2 34,28 37,42 24,34.8 11,42 14,28 3.5,18.2 17.8,16.8" fill="#ffc800" stroke="#b8860b" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="22" r="1.8" fill="#222"/><circle cx="28" cy="22" r="1.8" fill="#222"/></svg>',
+          oneup: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 27a19 15 0 0 1 38 0z" fill="#00a651"/><circle cx="14" cy="19" r="4.6" fill="#fff"/><circle cx="34" cy="19" r="4.6" fill="#fff"/><circle cx="24" cy="12.5" r="3.6" fill="#fff"/><path d="M17 27h14l-1.8 11.4a5.4 5.4 0 0 1-10.4 0z" fill="#ffe0bd"/><circle cx="20.4" cy="31" r="1.9" fill="#222"/><circle cx="27.6" cy="31" r="1.9" fill="#222"/></svg>',
+          leaf: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 39C9 20 23 7 41 7c0 18-13 32-32 32z" fill="#e07b2a"/><path d="M12 36C20 26 28 17 39 9" stroke="#8b4513" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>'
+        };
+
+        var ITEMS = [
+          { id:"coin",     name:"金币",       weight:42, desc:"最经典的掉落。集满 100 枚奖励一条命，叮的一声是童年的声音。", msg:"叮！金币 +1" },
+          { id:"mushroom", name:"超级蘑菇",   weight:22, desc:"吃下后马里奥长大一号，能顶碎砖块，受伤时也不会直接出局。", msg:"超级蘑菇！变大了！" },
+          { id:"flower",   name:"火焰花",     weight:13, desc:"变身火焰马里奥，按攻击键发射火球，远远地就能收拾敌人。", msg:"火焰花！能扔火球了！" },
+          { id:"star",     name:"无敌星星",   weight:10, desc:"短时间内无敌，碰到的敌人全部弹飞，还伴随着那段经典旋律。", msg:"无敌星星！冲呀——" },
+          { id:"oneup",    name:"1UP 蘑菇",   weight:7,  desc:"绿油油的稀有货，吃下直接多一条命。手速要快，它跑得可不慢。", msg:"1UP！命 +1！" },
+          { id:"leaf",     name:"超级叶子",   weight:6,  desc:"长出浣熊耳朵和尾巴，助跑后能飞上天，出自《超级马里奥兄弟 3》。", msg:"超级叶子！长出尾巴啦！" }
+        ];
+
+        /* ---------- State (in-memory only) ---------- */
+        var coins = 0, hits = 0, got = {}, busy = false;
+        var coinEl = document.getElementById("coinCount");
+        var hitEl  = document.getElementById("hitCount");
+        var dexEl  = document.getElementById("dexCount");
+        var lastEl = document.getElementById("lastDrop");
+        var block  = document.getElementById("qblock");
+        var layer  = document.getElementById("popLayer");
+
+        /* ---------- Dex render ---------- */
+        var dexWrap = document.getElementById("dex");
+        ITEMS.forEach(function(it){
+          var d = document.createElement("div");
+          d.className = "item locked"; d.id = "dex-" + it.id;
+          d.innerHTML = '<div class="art">' + SVG[it.id] + '</div><h3>' + it.name + '</h3><p>' + it.desc + '</p><span class="state">未收集</span>';
+          dexWrap.appendChild(d);
+        });
+        function dexTotal(){ return Object.keys(got).length; }
+        function syncHud(){
+          coinEl.textContent = "×" + coins;
+          hitEl.textContent = hits;
+          dexEl.textContent = dexTotal() + "/6";
+        }
+
+        /* ---------- Sound (synthesized, no audio files) ---------- */
+        var actx = null;
+        function beep(freq, t0, dur, type, vol){
+          var o = actx.createOscillator(), g = actx.createGain();
+          o.type = type || "square"; o.frequency.value = freq;
+          g.gain.setValueAtTime(vol || 0.06, actx.currentTime + t0);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t0 + dur);
+          o.connect(g); g.connect(actx.destination);
+          o.start(actx.currentTime + t0); o.stop(actx.currentTime + t0 + dur);
+        }
+        function playSound(id){
+          try{
+            if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+            if(actx.state === "suspended") actx.resume();
+            if(id === "coin"){ beep(988, 0, .09); beep(1319, .09, .38); }
+            else if(id === "oneup"){ [660,880,990,1320].forEach(function(f,i){ beep(f, i*.07, .12, "square", .05); }); }
+            else if(id === "star"){ [523,659,784,1047,784,1047].forEach(function(f,i){ beep(f, i*.06, .1, "triangle", .07); }); }
+            else { [262,392,523,659,784].forEach(function(f,i){ beep(f, i*.045, .1, "sawtooth", .035); }); }
+          }catch(e){ /* sound is a bonus, never block the fun */ }
+        }
+
+        /* ---------- Hit the block ---------- */
+        function pick(){
+          var total = 0, i;
+          for(i = 0; i < ITEMS.length; i++) total += ITEMS[i].weight;
+          var r = Math.random() * total;
+          for(i = 0; i < ITEMS.length; i++){ r -= ITEMS[i].weight; if(r <= 0) return ITEMS[i]; }
+          return ITEMS[0];
+        }
+        function sparks(){
+          for(var i = 0; i < 7; i++){
+            var s = document.createElement("span");
+            s.className = "spark";
+            var ang = (Math.PI * 2 * i) / 7 + Math.random() * .4;
+            s.style.setProperty("--dx", Math.cos(ang) * (46 + Math.random() * 30) + "px");
+            s.style.setProperty("--dy", Math.sin(ang) * (40 + Math.random() * 26) - 20 + "px");
+            layer.appendChild(s);
+            (function(el){ setTimeout(function(){ el.remove(); }, 600); })(s);
+          }
+        }
+        function hitBlock(){
+          if(busy) return; busy = true;
+          var it = pick();
+          hits++;
+          if(it.id === "coin") coins++;
+          block.classList.remove("hit"); void block.offsetWidth; block.classList.add("hit");
+          playSound(it.id); sparks();
+
+          var pop = document.createElement("div");
+          pop.className = "pop-item"; pop.innerHTML = SVG[it.id];
+          layer.appendChild(pop);
+          setTimeout(function(){ pop.remove(); }, 1200);
+
+          var firstTime = !got[it.id];
+          got[it.id] = true;
+          var card = document.getElementById("dex-" + it.id);
+          if(card){
+            card.classList.remove("locked"); card.classList.add("got");
+            card.querySelector(".state").textContent = "已收集 ✓";
+            if(firstTime){ card.classList.remove("just"); void card.offsetWidth; card.classList.add("just"); }
+          }
+          lastEl.textContent = it.msg + (firstTime && it.id !== "coin" ? "（图鉴 +1）" : "");
+          if(dexTotal() === 6 && firstTime) lastEl.textContent = "🎉 图鉴集齐了！你就是问号方块大师！";
+          syncHud();
+          setTimeout(function(){ busy = false; }, 180);
+        }
+        block.addEventListener("click", hitBlock);
+        document.addEventListener("keydown", function(e){
+          if(e.code === "Space" && !/BUTTON|INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+            e.preventDefault(); hitBlock();
+          }
+        });
+
+        /* ---------- Reset ---------- */
+        document.getElementById("resetBtn").addEventListener("click", function(){
+          coins = 0; hits = 0; got = {};
+          ITEMS.forEach(function(it){
+            var card = document.getElementById("dex-" + it.id);
+            card.classList.add("locked"); card.classList.remove("got");
+            card.querySelector(".state").textContent = "未收集";
+          });
+          lastEl.textContent = "方块在头顶晃呀晃……";
+          syncHud();
+        });
+
+        /* ---------- Quiz ---------- */
+        var QUIZ = [
+          { q:"问号方块第一次登场，是在哪一年的《超级马里奥兄弟》里？",
+            opts:["1983 年","1985 年","1990 年"], a:1,
+            fb:"没错，1985 年的红白机初代，它和马里奥一起出道。" },
+          { q:"方块被顶空之后，会变成什么？",
+            opts:["碎掉消失","变成褐色的「用过的方块」","变成砖块"], a:1,
+            fb:"对，变成褐色的「用过的方块」，安安静静待在原地。" },
+          { q:"下面哪一样道具，是从初代问号方块里顶不出来的？",
+            opts:["无敌星星","火焰花","超级叶子"], a:2,
+            fb:"答对了！超级叶子要等到 1988 年的《超级马里奥兄弟 3》才登场。" }
+        ];
+        var quizWrap = document.getElementById("quiz");
+        var scoreEl = document.getElementById("quizScore");
+        var score = 0, answered = 0;
+        QUIZ.forEach(function(item, qi){
+          var box = document.createElement("div"); box.className = "q-item";
+          var h = document.createElement("h3"); h.textContent = (qi + 1) + ". " + item.q; box.appendChild(h);
+          var opts = document.createElement("div"); opts.className = "opts";
+          var fb = document.createElement("p"); fb.className = "q-fb";
+          item.opts.forEach(function(text, oi){
+            var b = document.createElement("button"); b.type = "button"; b.textContent = text;
+            b.addEventListener("click", function(){
+              var btns = opts.querySelectorAll("button");
+              btns.forEach(function(x){ x.disabled = true; });
+              btns[item.a].classList.add("right");
+              answered++;
+              if(oi === item.a){ score++; fb.textContent = "✓ " + item.fb; fb.classList.add("ok"); }
+              else { b.classList.add("wrong"); fb.textContent = "✗ " + item.fb; fb.classList.add("no"); }
+              scoreEl.textContent = "SCORE " + score + "/3";
+              if(answered === 3) fb.textContent += score === 3 ? " 满分，老玩家认证！" : " 全部答完啦，刷新页面可以再挑战。";
+            });
+            opts.appendChild(b);
+          });
+          box.appendChild(opts); box.appendChild(fb);
+          quizWrap.appendChild(box);
+        });
+
+        syncHud();
+      })();
+    </script>
+  </body>
+</html>
